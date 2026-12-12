@@ -27,5 +27,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/himing234-collab/the-end-of-time.git"
-  }
+  },
+  "homepage": "https://himing234-collab.github.io/the-end-of-time/"
 }

@@ -2,9 +2,11 @@
 
 一个用 **Three.js** 写的交互式黑洞观测站。不是被动观看的宇宙演示，而是一个可以操控时间、质量与记忆残片的 Playable 3D 网页作品。
 
-**GitHub：** https://github.com/himing234-collab/the-end-of-time
+**在线体验：** https://himing234-collab.github.io/the-end-of-time/
 
-**GitHub Pages：** 可选部署，步骤见 [docs/github-pages.md](docs/github-pages.md)。
+**源码仓库：** https://github.com/himing234-collab/the-end-of-time
+
+部署说明见 [docs/github-pages.md](docs/github-pages.md)。
 
 ![预览](docs/preview.png)
 

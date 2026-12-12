@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+*.log
+tools/
+test-results/
+接力记录.md
+.DS_Store
+Thumbs.db

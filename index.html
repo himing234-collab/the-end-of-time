@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#020204" />
+  <meta name="description" content="《时间的尽头》— 一个由 Three.js 驱动的交互式黑洞观测站。" />
+  <title>时间的尽头 · THE END OF TIME</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23020204'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23ffb36b' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23000'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="/the-end-of-time/assets/index-db0AtsFv.js"></script>
+  <link rel="stylesheet" crossorigin href="/the-end-of-time/assets/index-CkQQkTt4.css">
+</head>
+<body>
+  <main id="stage" class="stage">
+    <canvas id="universe" aria-label="交互式黑洞三维场景"></canvas>
+
+    <div id="shadow" class="shadow" aria-hidden="true"><span class="shadow__halo"></span><span class="shadow__arc shadow__arc--wide"></span><span class="shadow__arc"></span><span class="shadow__ring"></span></div>
+
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div id="hud" class="hud" aria-hidden="true">
+      <header class="hud__top">
+        <div class="brand">
+          <span class="brand__sigil"><i></i></span>
+          <div class="brand__text">
+            <strong>时间的尽头</strong>
+            <span>THE END OF TIME</span>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="sound" class="icon-btn" type="button" aria-label="关闭声音" title="声音 (M)">
+            <svg class="icon icon--sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.2-3.87v7.74A4.5 4.5 0 0 0 16.5 12Zm-2.2-8.03v2.06a7.5 7.5 0 0 1 0 11.94v2.06a9.5 9.5 0 0 0 0-16.06Z"/></svg>
+            <svg class="icon icon--mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.2 0 2.3 2.3L20.8 9 22 10.2 19.7 12.5 22 14.8 20.8 16l-2.3-2.3-2.3 2.3-1.2-1.2 2.3-2.3-2.3-2.3L15.2 9Z"/></svg>
+          </button>
+          <button id="fullscreen" class="icon-btn" type="button" aria-label="全屏" title="全屏 (F)">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4V4Zm10 0h6v6h-2V6h-4V4ZM4 14h2v4h4v2H4v-6Zm14 0h2v6h-6v-2h4v-4Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="timeState" class="time-state" aria-hidden="true"><i></i><span>时间静止</span><small>TIME PAUSED</small></div>
+
+      <div id="reticle" class="reticle">
+        <span class="reticle__corner reticle__corner--tl"></span>
+        <span class="reticle__corner reticle__corner--tr"></span>
+        <span class="reticle__corner reticle__corner--bl"></span>
+        <span class="reticle__corner reticle__corner--br"></span>
+        <span class="reticle__ring"></span>
+        <span class="reticle__label">事件视界 <b>EVENT HORIZON</b></span>
+      </div>
+
+      <aside class="telemetry">
+        <div class="telemetry__head"><span>OBSERVER TELEMETRY</span><i></i></div>
+        <div class="telemetry__row"><span>观测距离</span><strong id="distance">18.00 <small>rs</small></strong></div>
+        <div class="telemetry__row"><span>时间膨胀</span><strong id="dilation">1.000 <small>×</small></strong></div>
+        <div class="telemetry__row"><span>引力红移</span><strong id="redshift">0.000 <small>z</small></strong></div>
+        <div class="telemetry__row"><span>局域时间</span><strong id="clock">T+ 00:00:00</strong></div>
+      </aside>
+
+      <div class="scale" aria-hidden="true">
+        <span class="scale__top">外部宇宙</span>
+        <div class="scale__track"><i id="scaleMarker" class="scale__marker"></i></div>
+        <span class="scale__bottom">奇点</span>
+      </div>
+<button id="dive" class="dive" type="button" aria-label="越过事件视界">
+        <span class="dive__ring"></span>
+        <span class="dive__plus">+</span>
+        <span class="dive__copy"><b>越过视界</b><small>CROSS THE HORIZON</small></span>
+      </button>
+
+      <div class="coords"><span>RA 17h 45m 40s</span><span>DEC −29° 00′ 28″</span><span>EPOCH 2026.943</span></div>
+    </div>
+
+    <div id="timePulse" class="time-pulse" aria-hidden="true"><i class="time-pulse__ring"></i><i class="time-pulse__flash"></i></div>
+
+        <div id="shards" class="shards" aria-hidden="true"></div>
+
+    <div id="console" class="console" aria-hidden="true">
+      <div class="console__hint">拖拽环绕 · 滚轮推近 · 点击闪光残片收集 · 空格切换时间</div>
+      <div class="console__row">
+        <div class="console__group">
+          <span class="console__label">时间流向</span>
+          <div class="time-switch" role="group" aria-label="时间流向">
+            <button type="button" data-time="reverse">逆流</button>
+            <button type="button" data-time="pause">静止</button>
+            <button type="button" data-time="forward" class="is-active">顺流</button>
+          </div>
+        </div>
+        <i class="console__divider"></i>
+        <div class="console__group console__group--mass">
+          <label class="console__label" for="mass">奇点质量 <b id="massValue">4.2×10⁶ M☉</b></label>
+          <input id="mass" class="mass-slider" type="range" min="0.6" max="1.8" step="0.01" value="1" aria-label="奇点质量" />
+        </div>
+        <i class="console__divider"></i>
+        <button id="archive" class="console__archive" type="button">
+          <span class="console__label">时间残片 <b id="shardCount">0 / 5</b></span>
+          <span class="console__archive-hint">点击闪光残片收集</span>
+        </button>
+      </div>
+    </div>
+    <section id="intro" class="intro">
+      <div class="intro__halo" aria-hidden="true"></div>
+      <div class="intro__frame" aria-hidden="true"></div>
+      <div class="intro__content">
+        <p class="eyebrow"><span></span>AN INTERACTIVE COSMIC OBSERVATORY</p>
+        <h1>时间的尽头</h1>
+        <p class="intro__latin">THE END OF TIME</p>
+        <div class="intro__rule" aria-hidden="true"><i></i></div>
+        <p class="intro__copy">在事件视界之外，光开始弯曲。<br />越过它，时间便失去了方向。</p>
+        <button id="enter" class="enter" type="button"><span>开始观测</span><i>→</i></button>
+        <p class="intro__meta">建议佩戴耳机 · 拖拽环绕 · 滚轮推近</p>
+      </div>
+      <div class="intro__index" aria-hidden="true">
+        <span>NO. 001</span><span>SINGULARITY OBSERVATORY</span><span>∞</span>
+      </div>
+    </section>
+
+    <section id="endcard" class="endcard" aria-hidden="true">
+      <div class="endcard__veil" aria-hidden="true"></div>
+      <div class="endcard__content">
+        <p class="eyebrow"><span></span>EVENT HORIZON CROSSED</p>
+        <h2>时间，在这里<br /><em>失去了方向。</em></h2>
+        <div class="endcard__rule" aria-hidden="true"><i></i></div>
+        <p>你穿过视界的那一瞬，外部宇宙或许已经走到了尽头。<br />而这里，只剩一个被无限拉长的现在。</p>
+        <button id="return" class="enter enter--return" type="button"><span>回到外部宇宙</span><i>↺</i></button>
+        <p class="endcard__meta">T = ∞ · 没有回信</p>
+      </div>
+    </section>
+
+    <div id="diveCaption" class="dive-caption" aria-hidden="true"><span>外部宇宙的时间</span><b>正在加速流逝</b></div>
+
+    <section id="memory" class="memory" aria-hidden="true">
+      <div class="memory__panel">
+        <p class="eyebrow"><span></span>TIME FRAGMENT <b id="memoryIndex">01 / 05</b></p>
+        <blockquote id="memoryText">你记得的第一场雪，落在时间里。</blockquote>
+        <p id="memoryMeta" class="memory__meta">残片 01 · 未被记录的时刻</p>
+        <div class="memory__resonance">
+          <span class="memory__resonance-label">共振频率</span>
+          <div class="memory__modes" role="group" aria-label="残片共振的时间流向">
+            <button type="button" data-mem-time="forward">顺流</button>
+            <button type="button" data-mem-time="pause">静止</button>
+            <button type="button" data-mem-time="reverse">逆流</button>
+          </div>
+        </div>
+        <p id="memoryHint" class="memory__hint">让时间与残片同频，才能收下它。</p>
+        <div class="memory__actions">
+          <button id="collect" class="memory__collect" type="button">收下残片</button>
+          <button id="closeMemory" class="memory__close" type="button">留在时空中</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="archivePanel" class="archive" aria-hidden="true">
+      <div class="archive__panel">
+        <div class="archive__head"><span>时间残片档案</span><button id="closeArchive" class="archive__x" type="button" aria-label="关闭档案">×</button></div>
+        <div id="archiveList" class="archive__list"></div>
+        <p class="archive__foot">收集全部五片，听见时间的心跳。<br />每片残片，只在与它同频的时间流向中出现。</p>
+      </div>
+    </section>
+
+    <section id="echo" class="echo" aria-hidden="true">
+      <div class="echo__veil" aria-hidden="true"></div>
+      <div class="echo__content">
+        <p class="eyebrow"><span></span>TIME RESONANCE</p>
+        <h2>你听见了<br /><em>时间的心跳。</em></h2>
+        <div class="endcard__rule" aria-hidden="true"><i></i></div>
+        <p>五片残片，拼成了一个完整的现在。<br />于是，时间开始倒流。</p>
+        <button id="echoContinue" class="enter enter--return" type="button"><span>继续观测</span><i>↺</i></button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <div id="flash" class="flash" aria-hidden="true"></div>
+
+    <div id="loader" class="loader" aria-live="polite">
+      <div class="loader__mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p>正在弯曲时空</p>
+      <span>INITIALIZING SPACETIME</span>
+    </div>
+
+    <div id="cursor" class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span></div>
+
+    <div id="fallback" class="fallback" hidden>
+      <p>无法启动 WebGL 2。</p>
+      <span>请使用最新版 Chrome / Edge / Safari，并开启硬件加速。</span>
+    </div>
+  </main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+

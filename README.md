@@ -1,5 +1,9 @@
 # 时间的尽头 · THE END OF TIME
 
+**[试玩三章版《时间的尽头》](https://himing234-collab.github.io/the-end-of-time/observatory/)** · [源码与离线版](observatory/app/)
+
+拖拽环绕黑洞，切换余晖、视界和静寂，长按画面穿越事件视界。
+
 一个用 **Three.js** 写的交互式黑洞观测站。不是被动观看的宇宙演示，而是一个可以操控时间、质量与记忆残片的 Playable 3D 网页作品。
 
 **在线体验：** https://himing234-collab.github.io/the-end-of-time/

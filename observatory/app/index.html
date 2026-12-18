@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08070b">
+  <meta name="description" content="《时间的尽头》是一场可以环绕、倒流与穿越的实时 Three.js 黑洞观测。">
+  <title>时间的尽头 · The End of Time</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308070b'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23edb882' stroke-width='2'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='7' transform='rotate(-24 32 32)' fill='none' stroke='%23edb882' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body data-chapter="0" data-crossing="orbit">
+  <div id="scene" aria-hidden="true"></div>
+  <div class="edge-shade" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="11"/><ellipse cx="20" cy="20" rx="17" ry="4.5" transform="rotate(-29 20 20)"/><circle cx="31" cy="10" r="1.5" fill="currentColor" stroke="none"/><path d="M20 4v4m0 24v4M4 20h4m24 0h4" opacity=".45"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4" opacity=".62"/><path d="m4 4 16 16"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.4 5.7M4 12V6m0 6h6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-reverse" viewBox="0 0 24 24"><path d="m12 6-8 6 8 6zm8 0-8 6 8 6z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m5-5-5 5 5 5"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9z"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3v.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header class="mast">
+    <button id="reset" class="wordmark" type="button" title="重置视角（R）" aria-label="重置视角">
+      <svg><use href="#i-mark"></use></svg>
+      <span>THE END OF TIME</span>
+    </button>
+    <div class="mast-actions">
+      <button id="sound" class="icon-button" type="button" title="开启声场（M）" aria-label="开启声场" aria-pressed="false"><svg><use href="#i-muted"></use></svg></button>
+      <button id="fullscreen" class="icon-button" type="button" title="切换全屏（F）" aria-label="切换全屏" aria-pressed="false"><svg><use href="#i-expand"></use></svg></button>
+    </div>
+  </header>
+
+  <main class="story" id="story">
+    <div class="edition"><span class="edition-line"></span><span>黑洞观测日志</span></div>
+    <h1>时间的<br>尽头<span class="title-period">.</span></h1>
+    <div class="scene-copy" id="scene-copy">
+      <p id="description">最后一束光正在弯折。<br>沿着它的轨迹，靠近事件视界。</p>
+    </div>
+    <button id="cross" class="primary" type="button">
+      <svg class="action-icon"><use href="#i-focus"></use></svg>
+      <span>穿越事件视界</span>
+      <svg class="action-arrow"><use href="#i-arrow"></use></svg>
+    </button>
+  </main>
+
+  <div class="telemetry" aria-hidden="true">
+    <i></i>
+    <div class="telemetry-text"><b id="radius">09.23</b><span> Rₛ</span><small>归一化观测距离</small></div>
+  </div>
+  <div id="hold-cue" class="hold-cue" aria-hidden="true"><span></span></div>
+
+  <footer class="deck" id="deck">
+    <div class="field-guide">
+      <div class="gestures">
+        <span><svg><use href="#i-drag"></use></svg><span class="desktop-word">拖拽环绕</span><span class="touch-word">滑动环绕</span></span>
+        <span><svg><use href="#i-scroll"></use></svg><span class="desktop-word">滚轮缩放</span><span class="touch-word">双指缩放</span></span>
+        <span><svg><use href="#i-touch"></use></svg>长按下潜</span>
+      </div>
+      <button class="help-button" id="help" type="button" title="操作说明" aria-label="操作说明"><svg><use href="#i-help"></use></svg><span>操作</span></button>
+    </div>
+    <div class="deck-row">
+      <nav class="chapters" aria-label="观测章节">
+        <button type="button" class="chapter" data-chapter="0" aria-current="step"><span class="chapter-index">01</span><span>余晖</span><small>AFTERGLOW</small></button>
+        <button type="button" class="chapter" data-chapter="1"><span class="chapter-index">02</span><span>视界</span><small>HORIZON</small></button>
+        <button type="button" class="chapter" data-chapter="2"><span class="chapter-index">03</span><span>静寂</span><small>SILENCE</small></button>
+      </nav>
+      <div class="transport" role="group" aria-label="时间控制">
+        <div class="rate" aria-hidden="true"><span>时间流速</span><b id="rate">+1.00×</b></div>
+        <button id="reverse" class="tool-button" type="button" title="倒流时间（V）" aria-label="倒流时间" aria-pressed="false"><svg><use href="#i-reverse"></use></svg></button>
+        <button id="pause" class="tool-button" type="button" title="暂停时间（空格）" aria-label="暂停时间" aria-pressed="false"><svg><use href="#i-pause"></use></svg></button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="flight" class="flight" aria-hidden="true">
+    <div class="flight-cross"></div>
+    <div class="flight-readout"><span>正在穿越事件视界</span><span class="flight-bar"><i></i></span></div>
+  </div>
+
+  <section id="terminal" class="terminal" aria-label="视界另一侧" hidden>
+    <div class="terminal-label"><span></span> SIGNAL LOST <span></span></div>
+    <h2>时间在这里失语</h2>
+    <p>来自视界之外的最后一束光，仍在身后。</p>
+    <button id="return" class="primary return" type="button"><svg><use href="#i-back"></use></svg><span>返回观测轨道</span></button>
+  </section>
+
+  <dialog id="instructions">
+    <div class="dialog-head">
+      <h2>观测手册</h2>
+      <button id="close-help" class="icon-button" type="button" aria-label="关闭操作说明"><svg><use href="#i-close"></use></svg></button>
+    </div>
+    <dl>
+      <div><dt>改变视角</dt><dd>拖拽环绕 · 滚轮或双指缩放</dd></div>
+      <div><dt>下潜</dt><dd>点击「穿越事件视界」或长按画面</dd></div>
+      <div><dt>切换章节</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dd></div>
+      <div><dt>暂停 / 倒流</dt><dd><kbd>空格</kbd> <kbd>V</kbd></dd></div>
+      <div><dt>重置 / 声音 / 全屏</dt><dd><kbd>R</kbd> <kbd>M</kbd> <kbd>F</kbd></dd></div>
+    </dl>
+    <div id="downloads" class="downloads" hidden>
+      <a href="./download/end-of-time.html" download>离线网页版</a>
+      <a href="./download/end-of-time-source.zip" download>源代码</a>
+    </div>
+  </dialog>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+  <p id="announcement" class="sr-only" aria-live="polite"></p>
+  <noscript><div class="notice">请启用 JavaScript 以进入实时观测。</div></noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
